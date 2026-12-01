@@ -12,7 +12,50 @@ SFTP = transit; ERM = enrolment processing</div></div><div><div class="section">
 /var/log/sftp  Transfer logs
 sudo crontab -l
 sudo crontab -e</div></div><div><div class="section">Transfer direction</div><p>PUSH: banks send files to INF SFTP. PULL: INF retrieves files from bank SFTP. PULL examples in source: AEONCREDIT, AFFIN, AMBANK, BKRM, HLB, RHBMY, RHBKH.</p></div></div></div></section>
-<section class="panel"><div class="panel-header"><h2>HTTP response code quick reference</h2></div><div class="panel-body"><div class="grid"><div class="item"><div class="meta">2xx</div><p>200 OK · 201 Created · 202 Accepted · 204 No Content</p></div><div class="item"><div class="meta">3xx</div><p>301 Moved Permanently · 302 Found · 304 Not Modified · 307/308 Redirect</p></div><div class="item"><div class="meta">4xx</div><p>400 Bad Request · 401 Unauthorized · 403 Forbidden · 404 Not Found · 405 Method Not Allowed · 408 Timeout · 409 Conflict · 413 Too Large · 429 Too Many Requests</p></div><div class="item"><div class="meta">5xx</div><p>500 Internal Server Error · 502 Bad Gateway · 503 Unavailable · 504 Gateway Timeout · 507 Insufficient Storage</p></div></div></div></section>
+<section class="panel"><div class="panel-header"><h2>Complete HTTP Status Codes</h2><span class="pill">POWERHOUSE reference</span></div><div class="panel-body"><pre class="code">1xx — INFORMATIONAL
+100  Continue                    Server received initial request, continue sending
+101  Switching Protocols         Server accepts protocol switch
+102  Processing                  Server is processing, no response yet
+
+
+2xx — SUCCESS
+200  OK                          Request successful
+201  Created                     Resource successfully created
+202  Accepted                    Request accepted but not completed
+204  No Content                  Successful, no content to return
+
+
+3xx — REDIRECTION
+301  Moved Permanently           Resource moved permanently
+302  Found                       Resource temporarily at different URL
+304  Not Modified                Resource not changed since last request
+307  Temporary Redirect          Temporary redirection, same method
+308  Permanent Redirect          Permanent redirection, same method
+
+
+4xx — CLIENT ERRORS
+400  Bad Request                 Malformed request
+401  Unauthorized                Authentication required
+403  Forbidden                   Request understood, not authorized
+404  Not Found                   Resource not found
+405  Method Not Allowed          Method not allowed for resource
+408  Request Timeout             Server timed out waiting for request
+409  Conflict                    Conflict in request (e.g., duplicate)
+410  Gone                        Resource permanently removed
+413  Payload Too Large           Request size too large
+414  URI Too Long                URI too long
+429  Too Many Requests           Rate limiting in effect
+
+
+5xx — SERVER ERRORS
+500  Internal Server Error       Generic server error
+501  Not Implemented             Server lacks capability to fulfill
+502  Bad Gateway                 Invalid response from upstream server
+503  Service Unavailable         Server overloaded or under maintenance
+504  Gateway Timeout             Upstream server timed out
+505  HTTP Version Not Supported  HTTP protocol version not supported
+507  Insufficient Storage        Server cannot store required data
+511  Network Auth Required       Authentication to access network needed</pre></div></section>
 <section class="panel"><div class="panel-header"><h2>Other reference</h2></div><div class="panel-body"><div class="grid"><div><div class="section">File permissions</div><div class="code">644 = rw-r--r--
 600 = rw-------
 755 = rwxr-xr-x
