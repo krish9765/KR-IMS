@@ -191,11 +191,12 @@ input:focus,textarea:focus,select:focus{border-color:#008f78;box-shadow:0 0 0 3p
 <script>
 const CARD_KEY = 'kr_hub_cards_v1';
 const DEFAULT_CARDS = [
-  {id:'launcher', icon:'🚀', title:'CMS & ACS Launcher', desc:'Quick-launch CMS and ACS URLs for all UAT issuer environments. Add, edit, search and open links in one click.', href:'uat_launcher.html', tag:'UAT', color:'#00ffc8', wip:false},
-  {id:'notes', icon:'📋', title:'Notes & Guide', desc:'Team notes, testing procedures, common issues and quick-reference guides for daily ops.', href:'notes.html', tag:'Reference', color:'#ffd166', wip:false},
-  {id:'urlholder', icon:'🔗', title:'URL Holder', desc:'Store Jira, AWS, Confluence, CMS, ACS, production and testing URLs in one searchable place without opening many Edge tabs.', href:'url_holder.html', tag:'Links', color:'#7c6fff', wip:false},
-  {id:'certchecker', icon:'🔐', title:'Certificate Checker', desc:'Manage CMS, ACS, Visa, Mastercard and MyDebit certificate targets and expiry status.', href:'cert_checker.html', tag:'TLS', color:'#06d6a0', wip:false},
-  {id:'powershell', icon:'⚙️', title:'PowerShell Tool', desc:'Your existing PowerShell automation tool — web version coming soon.', href:'#', tag:'Automation', color:'#ff6b35', wip:true}
+  {id:'launcher', icon:'🚀', title:'CMS & ACS Launcher', desc:'Quick access to CMS and ACS UAT environments for payment testing.', href:'uat_launcher.html', tag:'UAT', color:'#008f78', wip:false},
+  {id:'production', icon:'🏦', title:'Production Hub', desc:'Production CMS links grouped by original app server sets, with separate WS shortcuts where available.', href:'production.html', tag:'PROD', color:'#d86736', wip:false},
+  {id:'urlholder', icon:'🔗', title:'URL Holder', desc:'Organise Jira, AWS, Confluence and daily work links without keeping many Edge tabs open.', href:'url_holder.html', tag:'Links', color:'#6154d6', wip:false},
+  {id:'notes', icon:'📋', title:'Notes & Guide', desc:'Editable notes, Podman, Linux, AWS and SQL commands, with custom tabs.', href:'notes.html', tag:'Reference', color:'#a87514', wip:false},
+  {id:'opstoolkit', icon:'🧰', title:'Ops Toolkit', desc:'IMAP, CMB, DevOps, monitoring, reporting and essential operations portals.', href:'ops_toolkit.html', tag:'Links', color:'#2563c4', wip:false},
+  {id:'opsreference', icon:'📚', title:'Ops Reference', desc:'SFTP, certificate renewals, HTTP response codes and version upgrade checklists.', href:'ops_reference.html', tag:'Guide', color:'#008e68', wip:false}
 ];
 let editingCardId = null;
 
@@ -203,18 +204,22 @@ function getCards(){
   let saved = null;
   try { saved = JSON.parse(localStorage.getItem(CARD_KEY)); } catch(e) {}
   if (!Array.isArray(saved)) {
-    saved = DEFAULT_CARDS;
+    saved = DEFAULT_CARDS.map(c => ({...c}));
     localStorage.setItem(CARD_KEY, JSON.stringify(saved));
   }
-
-  // One-time, non-destructive migration: add the new URL Holder tool
-  // to existing installations without resetting custom cards or settings.
-  const migrationKey = 'kr_hub_migration_urlholder_v1';
+  // Non-destructive one-time upgrade: keep user-created cards and their edits.
+  const migrationKey = 'kr_hub_migration_powerhouse_v1';
   if (localStorage.getItem(migrationKey) !== 'done') {
-    const exists = saved.some(c => c.id === 'urlholder' || c.href === 'url_holder.html');
-    if (!exists) {
-      const urlHolder = DEFAULT_CARDS.find(c => c.id === 'urlholder');
-      saved = [...saved, {...urlHolder}];
+    const before = saved.length;
+    // Explicitly retired card and obsolete default pointing to a page not deployed here.
+    saved = saved.filter(c => c.id !== 'powershell' && !(c.id === 'certchecker' && c.href === 'cert_checker.html'));
+    for (const id of ['production','opstoolkit','opsreference']) {
+      const entry = DEFAULT_CARDS.find(c => c.id === id);
+      if (entry && !saved.some(c => c.id === id || c.href === entry.href)) saved.push({...entry});
+    }
+    if (saved.length !== before || !Array.isArray(JSON.parse(localStorage.getItem(CARD_KEY) || 'null'))) {
+      localStorage.setItem(CARD_KEY, JSON.stringify(saved));
+    } else {
       localStorage.setItem(CARD_KEY, JSON.stringify(saved));
     }
     localStorage.setItem(migrationKey, 'done');
@@ -306,7 +311,7 @@ function resetCards(){
 }
 
 function exportAllData(){
-  const keys = ['kr_hub_cards_v1','cms_acs_servers_v2','kr_notes_tabs_v1','kr_notes_v1','kr_notes_simple_v1','kr_ims_cert_checker_v1','kr_ims_url_holder_v1','kr_ims_url_groups_v1'];
+  const keys = ['kr_hub_cards_v1','cms_acs_servers_v2','kr_notes_tabs_v1','kr_notes_v1','kr_notes_simple_v1','kr_ims_cert_checker_v1','kr_ims_url_holder_v1','kr_ims_url_groups_v1','kr_ims_production_v1','kr_ims_ops_toolkit_v1','kr_ims_ops_checklist_v1'];
   const data = {type:'KR_IMS_FULL_BACKUP', version:1, exportedAt:new Date().toISOString(), localStorage:{}};
   keys.forEach(k=>{ const v = localStorage.getItem(k); if(v !== null) data.localStorage[k]=v; });
   const blob = new Blob([JSON.stringify(data,null,2)], {type:'application/json'});
