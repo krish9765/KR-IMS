@@ -196,6 +196,7 @@ const DEFAULT_CARDS = [
   {id:'urlholder', icon:'🔗', title:'URL Holder', desc:'Organise Jira, AWS, Confluence and daily work links without keeping many Edge tabs open.', href:'url_holder.html', tag:'Links', color:'#6154d6', wip:false},
   {id:'notes', icon:'📋', title:'Notes & Guide', desc:'Editable notes, Podman, Linux, AWS and SQL commands, with custom tabs.', href:'notes.html', tag:'Reference', color:'#a87514', wip:false},
   {id:'opstoolkit', icon:'🧰', title:'Ops Toolkit', desc:'IMAP, CMB, DevOps, monitoring, reporting and essential operations portals.', href:'ops_toolkit.html', tag:'Links', color:'#2563c4', wip:false},
+  {id:'elk', icon:'🔍', title:'OpenSearch / ELK', desc:'Search saved transaction, exception, delivery-channel and reverse proxy queries in one place.', href:'elk.html', tag:'Monitoring', color:'#6154d6', wip:false},
   {id:'opsreference', icon:'📚', title:'Ops Reference', desc:'SFTP, certificate renewals, HTTP response codes and version upgrade checklists.', href:'ops_reference.html', tag:'Guide', color:'#008e68', wip:false}
 ];
 let editingCardId = null;
@@ -223,6 +224,16 @@ function getCards(){
       localStorage.setItem(CARD_KEY, JSON.stringify(saved));
     }
     localStorage.setItem(migrationKey, 'done');
+  }
+  // Safely add the dedicated ELK card to already-saved dashboards.
+  const elkMigration = 'kr_hub_migration_elk_v1';
+  if (localStorage.getItem(elkMigration) !== 'done') {
+    const elk = DEFAULT_CARDS.find(c => c.id === 'elk');
+    if (elk && !saved.some(c => c.id === 'elk' || c.href === 'elk.html')) {
+      saved.push({...elk});
+      localStorage.setItem(CARD_KEY, JSON.stringify(saved));
+    }
+    localStorage.setItem(elkMigration, 'done');
   }
   return saved;
 }
@@ -311,7 +322,7 @@ function resetCards(){
 }
 
 function exportAllData(){
-  const keys = ['kr_hub_cards_v1','cms_acs_servers_v2','kr_notes_tabs_v1','kr_notes_v1','kr_notes_simple_v1','kr_ims_cert_checker_v1','kr_ims_url_holder_v1','kr_ims_url_groups_v1','kr_ims_production_v1','kr_ims_ops_toolkit_v1','kr_ims_ops_checklist_v1'];
+  const keys = ['kr_hub_cards_v1','cms_acs_servers_v2','kr_notes_tabs_v1','kr_notes_v1','kr_notes_simple_v1','kr_ims_cert_checker_v1','kr_ims_url_holder_v1','kr_ims_url_groups_v1','kr_ims_production_v1','kr_ims_ops_toolkit_v1','kr_ims_ops_checklist_v1','kr_ims_elk_v1'];
   const data = {type:'KR_IMS_FULL_BACKUP', version:1, exportedAt:new Date().toISOString(), localStorage:{}};
   keys.forEach(k=>{ const v = localStorage.getItem(k); if(v !== null) data.localStorage[k]=v; });
   const blob = new Blob([JSON.stringify(data,null,2)], {type:'application/json'});
