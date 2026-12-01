@@ -197,6 +197,7 @@ const DEFAULT_CARDS = [
   {id:'notes', icon:'📋', title:'Notes & Guide', desc:'Editable notes, Podman, Linux, AWS and SQL commands, with custom tabs.', href:'notes.html', tag:'Reference', color:'#a87514', wip:false},
   {id:'opstoolkit', icon:'🧰', title:'Ops Toolkit', desc:'IMAP, CMB, DevOps, monitoring, reporting and essential operations portals.', href:'ops_toolkit.html', tag:'Links', color:'#2563c4', wip:false},
   {id:'elk', icon:'🔍', title:'OpenSearch / ELK', desc:'Search saved transaction, exception, delivery-channel and reverse proxy queries in one place.', href:'elk.html', tag:'Monitoring', color:'#6154d6', wip:false},
+  {id:'certchecker', icon:'🔒', title:'Certificate Renewal', desc:'Certificate URL builder, signed certificate checker, CSR decoder and full renewal activity guide.', href:'cert_checker.html', tag:'TLS', color:'#008f78', wip:false},
   {id:'opsreference', icon:'📚', title:'Ops Reference', desc:'SFTP, certificate renewals, HTTP response codes and version upgrade checklists.', href:'ops_reference.html', tag:'Guide', color:'#008e68', wip:false}
 ];
 let editingCardId = null;
@@ -213,7 +214,7 @@ function getCards(){
   if (localStorage.getItem(migrationKey) !== 'done') {
     const before = saved.length;
     // Explicitly retired card and obsolete default pointing to a page not deployed here.
-    saved = saved.filter(c => c.id !== 'powershell' && !(c.id === 'certchecker' && c.href === 'cert_checker.html'));
+    saved = saved.filter(c => c.id !== 'powershell');
     for (const id of ['production','opstoolkit','opsreference']) {
       const entry = DEFAULT_CARDS.find(c => c.id === id);
       if (entry && !saved.some(c => c.id === id || c.href === entry.href)) saved.push({...entry});
@@ -234,6 +235,20 @@ function getCards(){
       localStorage.setItem(CARD_KEY, JSON.stringify(saved));
     }
     localStorage.setItem(elkMigration, 'done');
+  }
+  // Add the dedicated certificate tool once, retaining all existing user cards.
+  const certMigration = 'kr_hub_migration_certchecker_v2';
+  if(localStorage.getItem(certMigration)!=='done'){
+    const cert = DEFAULT_CARDS.find(c=>c.id==='certchecker');
+    const i = saved.findIndex(c=>c.id==='certchecker');
+    if(i>=0 && saved[i].href==='cert_checker.html'){
+      saved[i]={...saved[i],...cert};
+      localStorage.setItem(CARD_KEY,JSON.stringify(saved));
+    }else if(!saved.some(c=>c.href==='cert_checker.html')){
+      saved.push({...cert});
+      localStorage.setItem(CARD_KEY,JSON.stringify(saved));
+    }
+    localStorage.setItem(certMigration,'done');
   }
   return saved;
 }
